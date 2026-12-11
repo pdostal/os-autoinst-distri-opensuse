@@ -46,7 +46,8 @@ sub run {
     }
 
     script_retry("$engine pull -q $image", timeout => 300, delay => 60, retry => 2);
-    assert_script_run("$engine run --rm -q $engine_options $cosign_image verify $options $image", timeout => 300);
+    # Workaround for the OSD container DNS incident (2026-12-10): slirp drops DNS from the container bridge, host networking does not.
+    assert_script_run("$engine run --rm --network=host -q $engine_options $cosign_image verify $options $image", timeout => 300);
 }
 
 sub test_flags {
